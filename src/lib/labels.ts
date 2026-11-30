@@ -1,4 +1,6 @@
 import type {
+  CalculationType,
+  DeliveryType,
   DocumentType,
   EmployeeStatus,
   LocationStatus,
@@ -54,6 +56,31 @@ export const LOCATION_TYPE: Record<LocationType, { label: string; tone: Tone }> 
   postal_point: { label: "Пункт выдачи", tone: "info" },
   warehouse: { label: "Склад", tone: "purple" },
 };
+
+export const DELIVERY_TYPE: Record<DeliveryType, { label: string; tone: Tone }> = {
+  point_point: { label: "Отделение → Отделение", tone: "info" },
+  point_door: { label: "Отделение → Дверь", tone: "purple" },
+};
+
+export const CALCULATION_TYPE: Record<CalculationType, { label: string; short: string }> = {
+  percentage_from_base_tariff: { label: "Процент от базового тарифа", short: "от базового тарифа" },
+  percentage_from_full_tariff: { label: "Процент от полного тарифа", short: "от полного тарифа" },
+  percentage_from_declared_value: { label: "Процент от объявленной ценности", short: "от объявленной ценности" },
+  percentage_from_cash_on_delivery_value: {
+    label: "Процент от наложенного платежа",
+    short: "от наложенного платежа",
+  },
+  fixed: { label: "Фиксированная сумма", short: "фиксированно" },
+};
+
+export const CLIENT_TYPE = {
+  individual: { label: "Физ. лица", tone: "gray" as Tone },
+  business: { label: "Юр. лица", tone: "info" as Tone },
+};
+
+export function clientType(isBusiness: boolean) {
+  return isBusiness ? CLIENT_TYPE.business : CLIENT_TYPE.individual;
+}
 
 export function options<T extends string>(map: Record<T, string | { label: string }>) {
   return (Object.keys(map) as T[]).map((value) => {

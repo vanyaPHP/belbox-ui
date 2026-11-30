@@ -30,6 +30,31 @@ export function formatRelative(value: string | null | undefined): string {
   return formatDistanceToNow(toDate(value), { locale: ru, addSuffix: true });
 }
 
+const moneyFormatter = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+export function formatMoney(cops: number | null | undefined): string {
+  return cops == null ? "—" : `${moneyFormatter.format(cops / 100)} BYN`;
+}
+
+export function formatWeight(grams: number): string {
+  if (grams < 1000) return `${grams} г`;
+  return `${new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 3 }).format(grams / 1000)} кг`;
+}
+
+/** Percentages are stored in tenths of a percent (15 = 1,5 %). */
+export function formatPercent(tenths: number | null | undefined): string {
+  return tenths == null ? "—" : `${new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 }).format(tenths / 10)} %`;
+}
+
+export function formatShortDate(value: string): string {
+  return format(toDate(value), "dd.MM.yyyy");
+}
+
+/** Local calendar date as Y-m-d (not UTC, so "today" matches the user's day). */
+export function todayIso(): string {
+  return format(new Date(), "yyyy-MM-dd");
+}
+
 export function formatPhone(value: string | null | undefined): string {
   if (!value) return "—";
   let digits = value.replace(/\D/g, "");

@@ -29,7 +29,13 @@ export type Permission =
   | "read:locations"
   | "write:locations"
   | "read:vehicles"
-  | "write:vehicles";
+  | "write:vehicles"
+  | "read:tariffs"
+  | "write:tariffs"
+  | "read:additional-charges"
+  | "write:additional-charges"
+  | "read:package-tariffs"
+  | "write:package-tariffs";
 
 export interface CurrentUser {
   id: string;
@@ -122,4 +128,46 @@ export interface Location {
   housing_number: number | null;
   created_at: string;
   updated_at: string;
+}
+
+export type DeliveryType = "point_point" | "point_door";
+
+export type CalculationType =
+  | "percentage_from_base_tariff"
+  | "percentage_from_full_tariff"
+  | "percentage_from_declared_value"
+  | "percentage_from_cash_on_delivery_value"
+  | "fixed";
+
+interface PricingPeriod {
+  id: string;
+  is_business: boolean;
+  /** Y-m-d */
+  available_from: string;
+  /** Y-m-d */
+  available_to: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Tariff extends PricingPeriod {
+  min_weight_grams: number;
+  max_weight_grams: number;
+  price_cops: number;
+  delivery_type: DeliveryType;
+}
+
+export interface PackageTariff extends PricingPeriod {
+  name: string;
+  subtitle: string;
+  price_cops: number;
+}
+
+export interface AdditionalCharge extends PricingPeriod {
+  name: string;
+  calculation_type: CalculationType;
+  delivery_type: DeliveryType | null;
+  /** Tenths of a percent: 15 = 1.5 %. */
+  percentage_value: number | null;
+  price_cops: number | null;
 }

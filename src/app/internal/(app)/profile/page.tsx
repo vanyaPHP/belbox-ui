@@ -19,6 +19,12 @@ const PERMISSION_LABELS: Record<string, string> = {
   "write:locations": "Управление локациями",
   "read:vehicles": "Просмотр транспорта",
   "write:vehicles": "Управление транспортом",
+  "read:tariffs": "Просмотр тарифов",
+  "write:tariffs": "Управление тарифами",
+  "read:additional-charges": "Просмотр доп. услуг",
+  "write:additional-charges": "Управление доп. услугами",
+  "read:package-tariffs": "Просмотр тарифов на упаковку",
+  "write:package-tariffs": "Управление тарифами на упаковку",
 };
 
 export default function ProfilePage() {

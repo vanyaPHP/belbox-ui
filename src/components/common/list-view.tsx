@@ -19,6 +19,7 @@ interface ListViewProps<T> {
   data: Paginated<T> | undefined;
   rowKey: (row: T) => string;
   rowHref?: (row: T) => string;
+  onRowClick?: (row: T) => void;
   loading?: boolean;
   fetching?: boolean;
   error?: Error | null;
@@ -65,6 +66,7 @@ export function ListView<T>({
   data,
   rowKey,
   rowHref,
+  onRowClick,
   loading,
   fetching,
   error,
@@ -164,18 +166,19 @@ export function ListView<T>({
                 !error &&
                 rows?.map((row, index) => {
                   const href = rowHref?.(row);
+                  const activate = href ? () => router.push(href) : onRowClick ? () => onRowClick(row) : undefined;
                   return (
                     <motion.tr
                       key={rowKey(row)}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       transition={{ delay: Math.min(index * 0.02, 0.2) }}
-                      onClick={href ? () => router.push(href) : undefined}
-                      onKeyDown={href ? (e) => e.key === "Enter" && router.push(href) : undefined}
-                      tabIndex={href ? 0 : undefined}
+                      onClick={activate}
+                      onKeyDown={activate ? (e) => e.key === "Enter" && activate() : undefined}
+                      tabIndex={activate ? 0 : undefined}
                       className={cn(
                         "transition-colors outline-none hover:bg-gray-50 focus-visible:bg-gray-50 dark:hover:bg-gray-700/40 dark:focus-visible:bg-gray-700/40",
-                        href && "cursor-pointer",
+                        activate && "cursor-pointer",
                       )}
                     >
                       {columns.map((column, j) => (

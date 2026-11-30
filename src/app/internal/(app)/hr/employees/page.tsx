@@ -8,6 +8,7 @@ import { PermissionGuard } from "@/components/common/guards";
 import { ListView, type Column } from "@/components/common/list-view";
 import { Page } from "@/components/common/page";
 import { RoleBadges } from "@/components/common/role-badges";
+import { Segmented } from "@/components/common/segmented";
 import { StatusBadge } from "@/components/common/status-badge";
 import { useSession } from "@/components/session/session-provider";
 import { HR_ROLES } from "@/config/apps";
@@ -16,7 +17,6 @@ import { useEmployees } from "@/features/hr/api";
 import { formatDate, formatPhone, initials } from "@/lib/format";
 import { EMPLOYEE_STATUS } from "@/lib/labels";
 import type { Employee } from "@/lib/types";
-import { cn } from "@/lib/utils";
 
 const columns: Column<Employee>[] = [
   {
@@ -38,37 +38,6 @@ const columns: Column<Employee>[] = [
   { header: "Статус", cell: (e) => <StatusBadge {...EMPLOYEE_STATUS[e.status]} /> },
   { header: "Дата начала", cell: (e) => formatDate(e.start_date) },
 ];
-
-function Segmented<T extends string | boolean>({
-  value,
-  onChange,
-  options,
-}: {
-  value: T;
-  onChange: (value: T) => void;
-  options: { label: string; value: T; icon?: React.ReactNode }[];
-}) {
-  return (
-    <div className="inline-flex h-10 rounded-lg border border-gray-300 bg-gray-50 p-1 dark:border-gray-600 dark:bg-gray-700/40">
-      {options.map((option) => (
-        <button
-          key={option.label}
-          type="button"
-          onClick={() => onChange(option.value)}
-          className={cn(
-            "flex items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-all [&_svg]:size-4",
-            value === option.value
-              ? "bg-white text-gray-900 shadow-sm dark:bg-gray-600 dark:text-white"
-              : "text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white",
-          )}
-        >
-          {option.icon}
-          {option.label}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 function EmployeesList() {
   const { user, can, hasRole } = useSession();

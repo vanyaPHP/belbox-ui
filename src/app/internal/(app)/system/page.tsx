@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Building, MapPin, Truck, Warehouse, Wrench } from "lucide-react";
+import { ArrowRight, Building, MapPin, Package, Receipt, Scale, Truck, Warehouse, Wrench } from "lucide-react";
 import { Panel } from "@/components/common/detail";
 import { MetricCard } from "@/components/common/metric-card";
 import { Page } from "@/components/common/page";
 import { StatusBadge } from "@/components/common/status-badge";
 import { useSession } from "@/components/session/session-provider";
 import { formatAddress, useLocations, useVehicles } from "@/features/system/api";
+import { additionalCharges, packageTariffs, tariffs } from "@/features/system/pricing-api";
+import { todayIso } from "@/lib/format";
 import { LOCATION_STATUS, VEHICLE_STATUS } from "@/lib/labels";
 import type { LocationStatus, Paginated } from "@/lib/types";
 
@@ -29,11 +31,16 @@ export default function SystemOverviewPage() {
     .sort((a, b) => b.created_at.localeCompare(a.created_at))
     .slice(0, 5);
 
+  const today = todayIso();
+  const activeTariffs = tariffs.useList({ page: 1, active_on: today }, can("read:tariffs"));
+  const activeCharges = additionalCharges.useList({ page: 1, active_on: today }, can("read:additional-charges"));
+  const activePackages = packageTariffs.useList({ page: 1, active_on: today }, can("read:package-tariffs"));
+
   return (
     <Page
       breadcrumbs={[{ label: "Система", href: "/internal/system" }, { label: "Сводка" }]}
       title="Сводка"
-      description="Справочники сети и автопарка"
+      description="Справочники сети, автопарка и тарифов"
     >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {readLocations && (
@@ -47,6 +54,15 @@ export default function SystemOverviewPage() {
             <MetricCard index={2} label="Транспорт" value={countLabel(vehicles.data)} hint="Всего в автопарке" icon={Truck} tone="green" href="/internal/system/vehicles" loading={vehicles.isLoading} />
             <MetricCard index={3} label="На обслуживании" value={countLabel(maintenance.data)} hint="Временно недоступны" icon={Wrench} tone="orange" href="/internal/system/vehicles" loading={maintenance.isLoading} />
           </>
+        )}
+        {can("read:tariffs") && (
+          <MetricCard index={4} label="Действующие тарифы" value={countLabel(activeTariffs.data)} hint="Весовые ставки на сегодня" icon={Scale} tone="blue" href="/internal/system/tariffs" loading={activeTariffs.isLoading} />
+        )}
+        {can("read:additional-charges") && (
+          <MetricCard index={5} label="Доп. услуги" value={countLabel(activeCharges.data)} hint="Действуют сегодня" icon={Receipt} tone="pink" href="/internal/system/additional-charges" loading={activeCharges.isLoading} />
+        )}
+        {can("read:package-tariffs") && (
+          <MetricCard index={6} label="Упаковка" value={countLabel(activePackages.data)} hint="Позиции в продаже" icon={Package} tone="orange" href="/internal/system/package-tariffs" loading={activePackages.isLoading} />
         )}
       </div>
 
